@@ -1,22 +1,43 @@
 # Intelligent BPM Lab
 
-A process-independent, FHNW-ready LLM experiment wrapper with a Next.js interface and FastAPI backend.
+AI-supported invoice-processing prototype for an FHNW Business Process Management case study involving a **fictional BYD workflow**.
+
+**Live prototype:** https://intelligent-bpm-lab.vercel.app/
 
 ## Features
 
-- OpenAI, Claude, DeepSeek, Kimi, Qwen (editable model ID; Qwen region selector)
-- Editable system instructions and case inputs
-- Generic, invoice-exception and supplier-inquiry templates
-- Import test cases from a JSON array (`[{"id":"EX-01","input":"...","expected":"..."}]`) or a plain-text file
-- Run up to 20 selected cases per experiment
-- Response times, provider usage tokens, raw model outputs, CSV exports, human-review template
-- No payments or other write actions, no database, no persistence of API keys
+- 15 synthetic invoices, including price and quantity discrepancies, missing purchase orders, and missing goods receipts.
+- Three-way matching of supplier invoice, purchase order, and goods receipt information.
+- **Live AI:** OpenAI, Claude, DeepSeek, Kimi, or Qwen with a user-supplied API key.
+- **Demo (No AI):** deterministic rule-based analysis without API calls or an API key.
+- Batch analysis, individual invoice investigation, and comparison of two model outputs.
+- Evidence, exception explanations, suggested next steps, and draft supplier emails.
+- Synthetic invoice PDF preview and download.
+- Simulated registration of invoices classified as correct, including an optional auto-register switch.
+- Statistics and CSV evaluation export.
 
-## Local development
+## How it works
 
-Requires Python 3.11+ and Node.js 20+.
+1. Choose **Demo (No AI)** or **Live AI**.
+2. For Live AI, select a provider/model and enter your API key. The frontend sends structured invoice data to the FastAPI backend, which calls the selected provider.
+3. Review classifications and supporting evidence. The model assesses the supplied invoice, PO, and receipt values; the demo mode uses deterministic validation rules.
+4. Optionally simulate registration of invoices classified as correct, or export results to CSV.
 
-Terminal 1:
+**API keys:** Keys are kept in the browser's current session state and passed through the backend for the requested provider call; the application does not intentionally persist them. The provider processes the request under its own policies. Do not use real supplier or confidential financial data.
+
+## Technical architecture
+
+- **Frontend:** Next.js, React, TypeScript (`frontend/`)
+- **Backend:** Python, FastAPI (`backend/`)
+- **Source control:** GitHub
+- **Deployment:** Vercel, with frontend/backend services and rewrites defined in `vercel.json`
+- **AI integration:** server-side HTTP requests to fixed provider API endpoints
+
+## Run locally
+
+Requirements: Python 3.11+ and Node.js 20+.
+
+Backend:
 
 ```bash
 cd backend
@@ -24,7 +45,7 @@ python -m pip install -r requirements.txt
 uvicorn main:app --reload --port 8000
 ```
 
-Terminal 2:
+Frontend (in a separate terminal):
 
 ```bash
 cd frontend
@@ -32,25 +53,13 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. Next.js proxies `/api/*` to the local FastAPI server.
+Open http://localhost:3000. The frontend calls relative `/api/*` paths, so **local development requires API proxy/routing to the FastAPI server on port 8000**; the production routing is defined in the root Vercel configuration.
 
-## Vercel
+## Limitations
 
-The root `vercel.json` uses Vercel Services for `frontend/` and `backend/`. This feature may not be enabled for every account. Import this project at the repository root and deploy a *preview* first. If Services is unavailable, deploy the two folders as separate projects and configure the frontend proxy accordingly.
-
-## Academic evaluation
-
-1. Select a process module, then define the expected result for each case.
-2. Run identical synthetic cases against different providers/models.
-3. Export the experiment CSV and human-review template.
-4. Manually assess correctness, unsupported assertions, next-action quality, response time and cost; record criteria and measurements in the paper.
-5. Results are **not** automatically graded. Provider calls were not validated live without API keys.
-
-## Security and limitations
-
-- **Use synthetic data only.** Never submit real supplier records, personal data or confidential documents.
-- API keys are held in browser state for the current page and forwarded via HTTPS to the backend and upstream provider. They are never intentionally logged or persisted in the application, but the provider processes requests under its own retention policies.
-- Server requests go only to fixed provider endpoints. No custom provider URLs are permitted.
-- No file storage. Import only text / JSON; no PDF/DOCX document parser is included.
-- The demo does not execute approvals, send emails, or edit financial records.
-- Restrict public access or add authentication and rate limiting before accepting real traffic. BYO-key public deployment has abuse and privacy risks.
+- Educational proof of concept using entirely synthetic records, not a real BYD system.
+- AI classifications are advisory and require human verification.
+- No real ERP integration, payment execution, approval, or supplier email sending. Draft emails open in the user's email client; portal registration is only simulated.
+- Invoice PDFs are generated for the fictional examples; the app does not extract data from uploaded PDF documents.
+- Provider calls may incur usage charges. API keys are not stored by the app, but the provider receives submitted data.
+- Public deployment is not suitable for real financial records without additional authentication, controls, and privacy review.
